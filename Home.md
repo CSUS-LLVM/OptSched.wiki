@@ -46,7 +46,7 @@ screen -S queue -r
 We often have multiple differently-configured run results in directories. As an example, consider `a/` and `b/` both with `0.log` and `1.log`. How do we run a tool over the corresponding files `a/0.log b/0.log` and `a/1.log b/1.log`?
 
 ```bash
-$ paste -d ' \n' <(find a/) <(find b/) | xargs -L1 echo
+$ paste -d ' \n' <(find a/ -type f) <(find b/ -type f) | xargs -L1 echo
 a/0.log b/0.log
 a/1.log b/1.log
 ```
