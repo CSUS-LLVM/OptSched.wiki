@@ -4,6 +4,7 @@ This is a place for helpful tips and tricks for working with OptSched as a proje
 
  - [Long-running commands over SSH](#running-a-long-running-command-over-ssh)
    - [task queue with screen](#building-a-task-queue-with-screen)
+ - [Run a tool on corresponding files between directory structures](#run-over-corresponding-files-across-mirrored-directories)
 
 ---
 
@@ -39,3 +40,18 @@ Where the `^M` is a single special character. In vim in insert mode, produce it 
 #!/usr/bin/env bash
 screen -S queue -r
 ```
+
+# Run over corresponding files across mirrored directories
+
+We often have multiple differently-configured run results in directories. As an example, consider `a/` and `b/` both with `0.log` and `1.log`. How do we run a tool over the corresponding files `a/0.log b/0.log` and `a/1.log b/1.log`?
+
+```bash
+$ paste -d ' \n' <(find a/) <(find b/) | xargs -L1 echo
+a/0.log b/0.log
+a/1.log b/1.log
+```
+
+You could also just `paste -d '\n'` and use `xargs -L2` instead.
+
+`paste -d ' \n'` takes the two redirected shell results (`<(...)`) and zips the lines together; with just `'\n'`, the lines are interleaved.
+`xargs` uses stdin as the commandline arguments of what follows it, but `-L#` tells it to stick to `#` lines per command invocation.
