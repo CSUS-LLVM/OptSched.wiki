@@ -77,7 +77,7 @@ screen -S queueview -r
 
 ```bash
 #!/usr/bin/env bash
-screen -S queueview -r
+screen -S queuerun -r
 ```
 
 Again, the `^M`s are a single special character.
