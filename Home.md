@@ -3,7 +3,7 @@ Welcome to the OptSched wiki!
 This is a place for helpful tips and tricks for working with OptSched as a project developer.
 
  - [Long-running commands over SSH](#running-a-long-running-command-over-ssh)
-   - [task queue with screen](#building-a-task-queue-with-screen)
+   - [Task queue with screen](#building-a-task-queue-with-screen)
  - [Run a tool on corresponding files between directory structures](#run-over-corresponding-files-across-mirrored-directories)
 
 ---
@@ -40,6 +40,47 @@ Where the `^M` is a single special character. In vim in insert mode, produce it 
 #!/usr/bin/env bash
 screen -S queue -r
 ```
+
+## A more advanced task queue
+
+With a little work, we can make it possible to view what has started/ended in the queue:
+
+
+**startqueue**: starts the queuing system.
+
+```bash
+#/usr/bin/env bash
+screen -d -m -S queuerun
+screen -d -m -S queueview
+screen -S queueview -X stuff "while true; do read; done >/dev/null^M"
+```
+
+**queue**: enqueue a command
+
+```bash
+#!/usr/bin/env bash
+tmstmp=$(date '+%Y-%m-%d %r-%Z')
+screen -S queueview -X stuff "Queue: $tmstmp  $@\n"
+screen -S queuerun -X stuff "screen -S queueview -X stuff \"Start:   \$(date '+%Y-%m-%d %r-%Z')  $@\n\""
+screen -S queuerun -X stuff "$@^M"
+screen -S queuerun -X stuff "screen -S queueview -X stuff \"End:   \$(date '+%Y-%m-%d %r-%Z')  $@\n\""
+```
+
+**viewqueue**: Look at the queue.
+
+```bash
+#!/usr/bin/env bash
+screen -S queueview -r
+```
+
+**viewqueueout**: Look at the terminal on which everything is being run.
+
+```bash
+#!/usr/bin/env bash
+screen -S queueview -r
+```
+
+Again, the `^M`s are a single special character.
 
 # Run over corresponding files across mirrored directories
 
