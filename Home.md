@@ -60,10 +60,10 @@ screen -S queueview -X stuff "while true; do read; done >/dev/null^M"
 ```bash
 #!/usr/bin/env bash
 tmstmp=$(date '+%Y-%m-%d %r-%Z')
-screen -S queueview -X stuff "Queue: $tmstmp  $@\n"
-screen -S queuerun -X stuff "screen -S queueview -X stuff \"Start:   \$(date '+%Y-%m-%d %r-%Z')  $@\n\""
+screen -S queueview -X stuff "Queue: $tmstmp  $@^M"
+screen -S queuerun -X stuff "screen -S queueview -X stuff \"Start:   \$(date '+%Y-%m-%d %r-%Z')  $@\n\"^M"
 screen -S queuerun -X stuff "$@^M"
-screen -S queuerun -X stuff "screen -S queueview -X stuff \"End:   \$(date '+%Y-%m-%d %r-%Z')  $@\n\""
+screen -S queuerun -X stuff "screen -S queueview -X stuff \"End:   \$(date '+%Y-%m-%d %r-%Z')  $@\n\"^M"
 ```
 
 **viewqueue**: Look at the queue.
