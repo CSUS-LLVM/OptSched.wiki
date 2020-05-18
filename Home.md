@@ -2,11 +2,18 @@ Welcome to the OptSched wiki!
 
 This is a place for helpful tips and tricks for working with OptSched as a project developer.
 
+ - [Compare two files](#compare-files-side-by-side)
  - [Long-running commands over SSH](#running-a-long-running-command-over-ssh)
    - [Task queue with screen](#building-a-task-queue-with-screen)
  - [Run a tool on corresponding files between directory structures](#run-over-corresponding-files-across-mirrored-directories)
 
 ---
+
+# Compare files side by side
+
+You could open both files and compare however you want, but there's a tool specifically made for this: `vimdiff`.
+`vimdiff` will show you the differences between the two files, and scrolling will scroll both files simultaneously.
+To exit, `:qa` to "Quit All."
 
 # Running a long-running command over SSH
 
