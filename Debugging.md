@@ -48,7 +48,7 @@ It can be very helpful to visualize the DDG for a small mismatch case, presuming
 
 ### Dumping a DDG
 
-`DataDepGraph` has a function `WriteToFile` which can be used to dump the DDG to a file. Inside **sched_region.cpp**'s `FindOptimalSchedule` function, check `if (dataDepGraph_->GetDagID() == "MyBlockOfConcern:32")`, writing the DDG to a file with the aforementioned function if it is. Then, re-run the single benchmark.
+`DataDepGraph` has a function `WriteToFile` which can be used to dump the DDG to a file. Inside **sched_region.cpp**'s `FindOptimalSchedule` function, check `if (dataDepGraph_->GetDagID() == std::string{"MyBlockOfConcern:32"})`, writing the DDG to a file with the aforementioned function if it is. Then, re-run the single benchmark.
 
 You may want to make a **hotfuncs.ini** file which only lists the function with the mismatched block, speeding up the run to dump the DDG:
 
@@ -56,6 +56,17 @@ You may want to make a **hotfuncs.ini** file which only lists the function with 
 
 ```
 MyBlockOfConcern YES
+```
+
+Rough code for dumping DDG:
+
+```c++
+if (dataDepGraph_->GetDagID() == std::string{"MyBlockofConcern:123"}) {
+  Logger::Info("Writing DDG."); // Help to verify that we actually did write the DDG
+  auto f = fopen("/home/<me>/path/to/the.ddg", "w");
+  dataDepGraph_->WriteToFile(f, RES_SUCCESS, 1, 0);
+  fclose(f);
+}
 ```
 
 ### Visualizing the DDG
