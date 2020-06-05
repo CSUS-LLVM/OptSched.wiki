@@ -73,6 +73,8 @@ if (dataDepGraph_->GetDagID() == std::string{"MyBlockofConcern:123"}) {
 
 Convert the DDG to a graphical format. Graphviz has `dot`, which may be desirable. This script converts the WriteToFile format to a .dot file:
 
+**ddg2dot.py**
+
 ```python
 #!/usr/bin/env python3
 import argparse
