@@ -133,3 +133,72 @@ print(''.join(result), file=output)
 ```
 
 Running `dot` on the output gives a graph visualization.
+
+#### Visualization of Graph Transformations
+
+Some small things can make it easier to see the change that the Graph Transformation did. In short, write the DDG before and after the transformations, then proceed as above for each file. However, the Graphviz output dags will likely differ in layout.
+
+To make the layout the same, meaning that the only difference is the added edges, copy the added edges over to the .dot file without the edges, adding `style=invis`. For example:
+
+Before transformations:
+
+```dot
+digraph G {
+    n0 [label="LEA64r:n0"];
+    n1 [label="LEA64r:n1"];
+    n2 [label="COPY:n2"];
+    n3 [label="entry:n3"];
+    n4 [label="exit:n4"];
+
+    n0 -> n4 [label="other"];
+    n1 -> n4 [label="other"];
+    n2 -> n4 [label="other"];
+    n3 -> n2 [label="other"];
+    n3 -> n1 [label="other"];
+    n3 -> n0 [label="other"];
+}
+```
+
+After transformations:
+
+```dot
+digraph G {
+    n0 [label="LEA64r:n0"];
+    n1 [label="LEA64r:n1"];
+    n2 [label="COPY:n2"];
+    n3 [label="entry:n3"];
+    n4 [label="exit:n4"];
+
+    n0 -> n4 [label="other"];
+    n0 -> n2 [label="other"];
+    n0 -> n1 [label="other"];
+    n1 -> n4 [label="other"];
+    n1 -> n2 [label="other"];
+    n2 -> n4 [label="other"];
+    n3 -> n2 [label="other"];
+    n3 -> n1 [label="other"];
+    n3 -> n0 [label="other"];
+}
+```
+
+Altered before to remove layout differences:
+
+```dot
+digraph G {
+    n0 [label="LEA64r:n0"];
+    n1 [label="LEA64r:n1"];
+    n2 [label="COPY:n2"];
+    n3 [label="entry:n3"];
+    n4 [label="exit:n4"];
+
+    n0 -> n4 [label="other"];
+    n0 -> n2 [label="other" style=invis];
+    n0 -> n1 [label="other" style=invis];
+    n1 -> n4 [label="other"];
+    n1 -> n2 [label="other" style=invis];
+    n2 -> n4 [label="other"];
+    n3 -> n2 [label="other"];
+    n3 -> n1 [label="other"];
+    n3 -> n0 [label="other"];
+}
+```
