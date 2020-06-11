@@ -1,4 +1,5 @@
  - [Debugging a Mismatch](#debugging-a-mismatch)
+ - [Dump Use/Defs](#dump-usedefs)
 
 ---
 
@@ -204,3 +205,9 @@ digraph G {
     n3 -> n0 [label="other"];
 }
 ```
+
+# Dump Use/Defs
+
+It can be very useful to have Use/Def information for the block, as well as some other debug info. To obtain this, build LLVM and OptSched in `Debug` configuration, or pass `-DLLVM_ENABLE_ASSERTIONS=ON` when configuring CMake in release mode. This enables the `-debug` and `-debug-only=optsched-ddg-wrapper` commandline options, which dump the info.
+
+To add these flags to the SPEC benchmarks, change your .cfg file to pass the flags to the compiler.
