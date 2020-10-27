@@ -15,33 +15,7 @@ If you discovered the mismatch from compiling all of SPEC CPU2006, choose a sing
 
 To determine which benchmark a block comes from, spills.dat from the output of runspec-wrapper-optsched.py shows the function names, making it possible to search that file for the given block (minus the `:##`; block names are `functionName:#blkNumber#`, e.g. `foo:23`).
 
-Here's a script which does that search for you:
-
-**findblock.py**
-
-```python
-#!/usr/bin/env python3
-import sys
-import argparse
-
-parser = argparse.ArgumentParser(description='Search spills.dat to find the benchmark for a block')
-parser.add_argument('spills', help='The spills.dat file to search in. - for stdin')
-parser.add_argument('blocks', help='The blocks to search for. This may include the `:##` part, or it may just be the mangled function name', nargs='*')
-
-result = parser.parse_args()
-
-with open(result.spills, 'r') as f:
-    file = f.read()
-
-fns = (block.split(':')[0] for block in result.blocks)
-
-fn_locs = [file.find(fn) for fn in fns]
-fn_benchmarks = [file.rfind(':', 0, fnindex) for fnindex in fn_locs]
-fn_benchmark_spans = [(file.rfind('\n', 0, e), e) for e in fn_benchmarks]
-fn_benchmarks = [file[b + 1:e] for (b, e) in fn_benchmark_spans]
-
-print('\n'.join(fn_benchmarks))
-```
+A script to do this search for you can be found in **util/misc/findblock.py**.
 
 ## Visualize the DDG
 
@@ -49,93 +23,14 @@ It can be very helpful to visualize the DDG for a small mismatch case, presuming
 
 ### Dumping a DDG
 
-`DataDepGraph` has a function `WriteToFile` which can be used to dump the DDG to a file. Inside **sched_region.cpp**'s `FindOptimalSchedule` function, check `if (dataDepGraph_->GetDagID() == std::string{"MyBlockOfConcern:32"})`, writing the DDG to a file with the aforementioned function if it is. Then, re-run the single benchmark.
+ - Set `DUMP_DDGS` to `YES`
+ - Set `DDG_DUMP_PATH` to the directory where you wish to have the files written
 
-You may want to make a **hotfuncs.ini** file which only lists the function with the mismatched block, speeding up the run to dump the DDG:
-
-**hotfuncs.ini**
-
-```
-MyBlockOfConcern YES
-```
-
-Rough code for dumping DDG:
-
-```c++
-if (dataDepGraph_->GetDagID() == std::string{"MyBlockofConcern:123"}) {
-  Logger::Info("Writing DDG."); // Help to verify that we actually did write the DDG
-  auto f = fopen("/home/<me>/path/to/the.ddg", "w");
-  dataDepGraph_->WriteToFile(f, RES_SUCCESS, 1, 0);
-  fclose(f);
-}
-```
+You probably also want to set `SCHEDULE_SPECIFIC_REGIONS` to `YES` and `REGIONS_TO_SCHEDULE` to the blocks of interest. Then, run the scheduler over as small of a benchmark as possible (to take minimal time). **util/misc/findblock.py** may be helpful for finding the benchmark associated with a block.
 
 ### Visualizing the DDG
 
-Convert the DDG to a graphical format. Graphviz has `dot`, which may be desirable. This script converts the WriteToFile format to a .dot file:
-
-**ddg2dot.py**
-
-```python
-#!/usr/bin/env python3
-import argparse
-import sys
-import re
-
-parser = argparse.ArgumentParser(description='Convert data_dep WriteToFile format to a .dot file')
-parser.add_argument('input', help='The WriteToFile format file to convert. Input a single hyphen (-) to read from stdin')
-parser.add_argument('-o', '--output', help='The destination to write to. Defaults to stdout')
-parser.add_argument('--filter-weights', nargs='*', default=[], help='filter out weights with the respective values')
-
-args = parser.parse_args()
-
-if args.input == '-':
-    infile = sys.stdin
-else:
-    infile = open(args.input, 'r')
-
-filtered_weights = set(int(x) for x in args.filter_weights)
-
-text = infile.read()
-infile.close()
-
-NODE_RE = re.compile(r'node (?P<number>\d+) "(?P<name>.*?)"(\s*"(?P<other_name>.*?)")?')
-EDGE_RE = re.compile(r'dep (?P<from>\d+) (?P<to>\d+) "(?P<type>.*?)" (?P<weight>\d+)')
-
-result = ['digraph G {\n']
-
-for match in NODE_RE.finditer(text):
-    num = match['number']
-    name = match['name']
-    if name == 'artificial':
-        name = ['exit', 'entry'][match['other_name'] == '__optsched_entry']
-    
-    result.append(f'    n{num} [label="{name}:n{num}"];\n')
-
-result.append('\n')
-
-for match in EDGE_RE.finditer(text):
-    from_ = match['from']
-    to = match['to']
-    type_ = match['type']
-    weight = match['weight']
-    
-    weight_label = '' if int(weight) in filtered_weights else ':' + weight
-    label = weight_label if type_ == 'data' else f'{type_}{weight_label}'
-    label_section = f'label="{label}"'
-
-    attr_section = f' [{label_section}]' if label else ''
-    result.append(f'    n{from_} -> n{to}{attr_section};\n')
-
-result.append('}\n')
-
-output = sys.stdout
-if args.output: output = open(args.output, 'w')
-
-print(''.join(result), file=output)
-```
-
-Running `dot` on the output gives a graph visualization.
+Convert the DDG to a graphical format. Graphviz has `dot`, which may be desirable. **util/misc/ddg2dot.py** will convert our WriteToFile .ddg format to dot syntax. Running `dot` on the output gives a graph visualization.
 
 #### Visualization of Graph Transformations
 
