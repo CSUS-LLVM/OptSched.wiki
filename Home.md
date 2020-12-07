@@ -6,6 +6,7 @@ This is a place for helpful tips and tricks for working with OptSched as a proje
  - [Long-running commands over SSH](#running-a-long-running-command-over-ssh)
    - [Task queue with screen](#building-a-task-queue-with-screen)
  - [Run a tool on corresponding files between directory structures](#run-over-corresponding-files-across-mirrored-directories)
+ - [Nanosecond Timing](#nanosecond-timing)
 
 ---
 
@@ -103,3 +104,15 @@ You could also just `paste -d '\n'` and use `xargs -L2` instead.
 
 `paste -d ' \n'` takes the two redirected shell results (`<(...)`) and zips the lines together; with just `'\n'`, the lines are interleaved.
 `xargs` uses stdin as the commandline arguments of what follows it, but `-L#` tells it to stick to `#` lines per command invocation.
+
+# Nanosecond Timing
+
+If the millisecond timing used by OptSched in its logs is not precise enough, you can upgrade to nanosecond timing (or microsecond) by editing `utilities.h` to change `std::chrono::duration<double, std::milli>` to `std::chrono::duration<double, std::nano>`:
+
+```c++
+inline Milliseconds Utilities::GetProcessorTime() {
+  auto currentTime = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double, std::nano> elapsed = currentTime - startTime;
+  return elapsed.count();
+}
+```
