@@ -2,6 +2,7 @@ Welcome to the OptSched wiki!
 
 This is a place for helpful tips and tricks for working with OptSched as a project developer.
 
+ - [SSH Config](#ssh-configuration)
  - [Compare two files](#compare-files-side-by-side)
  - [Long-running commands over SSH](#running-a-long-running-command-over-ssh)
    - [Task queue with screen](#building-a-task-queue-with-screen)
@@ -9,6 +10,56 @@ This is a place for helpful tips and tricks for working with OptSched as a proje
  - [Nanosecond Timing](#nanosecond-timing)
 
 ---
+
+# SSH Configuration
+
+Rather than typing your password every time you want to ssh onto the machines, use a ssh key to authenticate; it's both arguably more secure and more convenient.
+
+## Generate a SSH Key
+
+Use `ssh-keygen` (`man ssh-keygen` for documentation).
+GitHub has documentation which is also quite straightforward: https://docs.github.com/en/free-pro-team@latest/github/authenticating-to-github/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent .
+
+As a warning, the private key of the pair (stored as `~/.ssh/id_rsa` as compared to the public key `~/.ssh/id_rsa.pub`) should **never** be shared.
+Do not store any private keys on any machine other than your own, including Athena.
+
+## Copy SSH Key to Athena
+
+Use `ssh-copy-id`:
+
+```
+ssh-copy-id -i ~/.ssh/the_key.pub <username>@athena.ecs.csus.edu
+```
+
+After this, you should be able to just write `ssh <username>@athena.ecs.csus.edu` to connect without requiring you to type in your password.
+
+## SSH "Tunneling"
+
+To access our machines, you have to go to Athena _then_ ssh into the desired machine. SSH knows how to do this for you if you set up your configuration correctly:
+
+```
+Host optimizer2
+User <username-on-optimizer2>
+ForwardAgent yes
+ProxyCommand  ssh -W %h:%p  <ecs-username>@athena.ecs.csus.edu
+```
+
+If you do this, `ssh optimizer2` will go directly to Grace2 via Athena without requiring you to ssh manually.
+Furthermore, because `ForwardAgent yes` is set, if you repeat the `ssh-copy-id` command to copy your public key to `optimizer2`,
+you will not be prompted for a password at all.
+
+### More convenient Athena access
+
+You may find it helpful to set up a similar config for base Athena as by:
+
+```
+Host athena
+User <ecs-username>
+ForwardAgent yes
+HostName athena.ecs.csus.edu
+```
+
+This allows you to write `ssh athena` instead of `ssh <ecs-username>@athena.ecs.csus.edu`.
 
 # Compare files side by side
 
