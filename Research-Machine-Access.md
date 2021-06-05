@@ -34,7 +34,7 @@ Install the GlobalProtect VPN. Once you connect to CSUS via this VPN, you can ss
 
 ## Ubuntu Instructions
 
-The Global Protect package from CSUS has two .deb files. Install the one which doesn't have `UI` in the filename. To connect to the vpn, use the following command (potentially packaged into a csus-vpn.sh file):
+The Global Protect package from CSUS has two kinds .deb files. Install the one for your computer which doesn't have `UI` in the filename. To connect to the vpn, use the following command (potentially packaged into a csus-vpn.sh file):
 
 ```bash
 globalprotect connect -p vpn.csus.edu -u <csus-user>
