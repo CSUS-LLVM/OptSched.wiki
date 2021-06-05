@@ -41,3 +41,9 @@ globalprotect connect -p vpn.csus.edu -u <csus-user>
 ```
 
 Note that this is your CSUS username and password. You will also have to check your phone to fulfill the 2FA request (the console command will appear to hang until you respond to the 2FA push notification)
+
+To disconnect from the VPN, you can run the following:
+
+```bash
+globalprotect disconnect
+```
