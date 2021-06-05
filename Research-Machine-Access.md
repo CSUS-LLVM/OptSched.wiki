@@ -3,6 +3,12 @@ Accessing the research machines requires getting into the ECS network, then SSH-
  - [ECS Account (Old method; ECS may deprecate this)](#ecs-account)
  - [CSUS VPN (Global Protect)](#globalprotect-vpn)
 
+Note that there are three categories of accounts that we have to consider:
+
+ - CSUS account: Use this for the GlobalProtect VPN, or for the new ECS servers (e.g. ecs-pa-coding1.ecs.csus.edu .) aka Saclink account.
+ - ECS account: Use this for Athena or the sp1/sp2/sp3 or similar servers (the old ECS servers).
+ - Research machine accounts. These are the user accounts on the research machines themselves. The current pattern is that the user will be your first name.
+
 # ECS Account
 
 If you still have an active ECS account, try SSH-ing into Athena. From there, you can ssh to the research machines:
