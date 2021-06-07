@@ -36,7 +36,7 @@ Useful resources:
  * The ECS Resource Center in Canvas
  * https://www.csus.edu/information-resources-technology/global-protect-vpn/ 
 
-Install the GlobalProtect VPN. Once you connect to CSUS via this VPN, you can ssh directly to the research machines with `ssh <research-user>@<research-machine>.ecs.csus.edu`.
+Install the GlobalProtect VPN. Once you connect to CSUS via this VPN, you can ssh directly to the research machines with `ssh <research-user>@<research-machine>.ecs.csus.edu`. Note that you can ssh between research machines with `ssh <research-user>@<research-machine>`.
 
 ## Ubuntu Instructions
 
