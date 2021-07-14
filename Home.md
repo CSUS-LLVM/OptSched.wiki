@@ -8,6 +8,7 @@ This is a place for helpful tips and tricks for working with OptSched as a proje
    - [Task queue with screen](#building-a-task-queue-with-screen)
  - [Run a tool on corresponding files between directory structures](#run-over-corresponding-files-across-mirrored-directories)
  - [Nanosecond Timing](#nanosecond-timing)
+ - [Storage management](#storage-management)
 
 ---
 
@@ -166,4 +167,52 @@ inline Milliseconds Utilities::GetProcessorTime() {
   std::chrono::duration<double, std::nano> elapsed = currentTime - startTime;
   return elapsed.count();
 }
+```
+
+# Storage management
+
+Prevent your files from taking up too much space.
+
+## How much space is left?
+
+```bash
+df -h .
+```
+
+## What is taking up space in this directory?
+
+```bash
+du -sh * | sort -h
+```
+
+## Delete all of _my_ files from the CPU2006/results directory
+
+Warning: you cannot undo this command.
+
+```bash
+find CPU2006/results -type f -user <MY_USER> -exec rm {} \;
+```
+
+## Compress these files
+
+Replace `*.log` with your pattern. You may want to use `-name '*.log' -not -name 'somespecific.log'` or `-maxdepth 1 -name '*.log'` or other variants. See `man find` for more info.
+
+To uncompress, use `bunzip2`.
+
+### On one thread, in the background
+
+```bash
+tsp find . -type f -name '*.log' -exec bzip2 {} \;
+```
+
+Alternatively:
+
+```bash
+find . -type f -name '*.log' -exec bzip2 {} \; &
+```
+
+### On all threads
+
+```bash
+find . -type f -name '*.log' -print0 | xargs -0 -L$(nproc) bzip2
 ```
