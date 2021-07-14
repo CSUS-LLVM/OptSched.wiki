@@ -1,9 +1,30 @@
 Some metrics can be difficult to gather or tricky to understand what they are gathering. This wiki page is intended to document these metrics.
 
+ - [Extremely Large Logs](#extremely-large-logs)
  - [Total Compilation Time](#total-compilation-time)
    - [CPU2006/CPU2017](#cpu2006cpu2017)
    - [PlaidML](#plaidml)
    - [SHOC](#shoc)
+
+# Extremely Large Logs
+
+Sometimes the log files can be exceedingly large (excess of 2 GB per file). Your computer may not have enough memory to analyze these log files, as a 2 GB log file can take closer to 10 GB of memory when parsed. If you can aggregate your metrics if you had analyzed it by benchmark, it is possible to split a large log file by benchmark using `csplit`:
+
+**extract-benchs.sh**:
+
+```bash
+#!/usr/bin/env bash
+set -e
+mkdir -p "$1.logs/"
+cd "$1.logs/"
+csplit ../"$1"*.log '/^  Building/' '{*}'
+grep '  Building' * | sed -E 's/^(\S*):  Building ([^ ]*).*$/\1 \2.log/' | xargs -n2 mv
+rm xx*
+```
+
+Usage: `extract-benchs.sh thelogs` . This creates a directory `thelogs.logs/` containing the separated CPU2017 benchmarks from `thelogs.log`.
+
+From these split logs, you can analyze each benchmark individually and aggregate the results.
 
 # Total Compilation Time
 
