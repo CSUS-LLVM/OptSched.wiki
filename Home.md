@@ -214,5 +214,5 @@ find . -type f -name '*.log' -exec bzip2 {} \; &
 ### On all threads
 
 ```bash
-find . -type f -name '*.log' -print0 | xargs -0 -L$(nproc) bzip2
+find . -type f -name '*.log' -print0 | xargs -0 -L1 -P$(nproc) bzip2
 ```
