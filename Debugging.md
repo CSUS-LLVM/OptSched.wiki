@@ -1,5 +1,7 @@
  - [Debugging a Mismatch](#debugging-a-mismatch)
  - [Dump Use/Defs](#dump-usedefs)
+ - [Valgrind](#valgrind)
+ - [GDB](#gdb)
 
 ---
 
@@ -106,3 +108,16 @@ digraph G {
 It can be very useful to have Use/Def information for the block, as well as some other debug info. To obtain this, build LLVM and OptSched in `Debug` configuration, or pass `-DLLVM_ENABLE_ASSERTIONS=ON` when configuring CMake in release mode. This enables the `-debug` and `-debug-only=optsched-ddg-wrapper` commandline options, which dump the info.
 
 To add these flags to the SPEC benchmarks, change your .cfg file to pass the flags to the compiler.
+
+# Valgrind
+
+Run the single compilation command with valgrind. E.g., for the SPEC benchmarks, the tools output the compilation command used in the log file, so:
+
+ 1. Go to the build directory for the particular benchmark inside the SPEC suite.
+ 2. Run `valgrind --trace-children=yes <compilation-command>`
+
+# GDB
+
+Warning: This method is entirely untested.
+
+Do the same as in the [Valgrind](#valgrind) section to find the particular compilation command. Then, you may be able to use `follow-fork-mode` (GDB docs: https://sourceware.org/gdb/onlinedocs/gdb/Forks.html ).
