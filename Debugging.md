@@ -115,7 +115,7 @@ Run the single compilation command with valgrind. E.g., for the SPEC benchmarks,
 
  1. Go to the build directory for the particular benchmark inside the SPEC suite.
  2. Run `valgrind --trace-children=yes <compilation-command>`. 
- Optional. To detect memory issues such as leaks, use `--tool=memcheck`. To profile heap / memory usage, use `--tool=massif`. 
+ 3. Optional. To detect memory issues such as leaks, use `--tool=memcheck`. To profile heap / memory usage, use `--tool=massif`. 
 
 # GDB
 
