@@ -114,10 +114,16 @@ To add these flags to the SPEC benchmarks, change your .cfg file to pass the fla
 Run the single compilation command with valgrind. E.g., for the SPEC benchmarks, the tools output the compilation command used in the log file, so:
 
  1. Go to the build directory for the particular benchmark inside the SPEC suite.
- 2. Run `valgrind --trace-children=yes <compilation-command>`
+ 2. Run `valgrind --trace-children=yes <compilation-command>`. 
+ Optional. To detect memory issues such as leaks, use `--tool=memcheck`. To profile heap / memory usage, use `--tool=massif`. 
 
 # GDB
 
-Warning: This method is entirely untested.
+Do the same as in the [Valgrind](#valgrind) section to find the particular compilation command. Then, use GDB against the compiler in question (e.g. clang). In the GDB UI, you can specify the arguments passed to clang (e.g. the OptSched plugin and source code files being compiled), or, alternatively, you can specify these in the original call to GDB via `--args`. Finally, ensure that GDB debugs the dynamically loaded OptSched by setting follow-fork-mode to child. Example usage:  
+ 1. `gdb /path/to/compiler/build/bin/compilerExecutable`
+ 2. `set args <compilation-command-args>`
+ 3. `set follow-fork-mode child`
+ 4. `run`
 
-Do the same as in the [Valgrind](#valgrind) section to find the particular compilation command. Then, you may be able to use `follow-fork-mode` (GDB docs: https://sourceware.org/gdb/onlinedocs/gdb/Forks.html ).
+Note, to set a breakpoint within the OptSched code, include `__asm__ __volatile__("int $3");` in the source code at desired location.
+(GDB docs: https://sourceware.org/gdb/onlinedocs/gdb/Forks.html ).
