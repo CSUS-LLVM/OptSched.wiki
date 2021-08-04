@@ -125,5 +125,5 @@ Do the same as in the [Valgrind](#valgrind) section to find the particular compi
  3. `set follow-fork-mode child`
  4. `run`
 
-Note, since OptSched is dynamically loaded, we need to code a breakpoint into the source code. For x86 ISA, include `__asm__ __volatile__("int $3");` in the source code at desired location. Other ISAs may require different assembly instructions (e.g. the instruction for breakpoint in PTX ISA is "brkpt").
+Note, since OptSched is dynamically loaded, we need to code a breakpoint into the source code. For x86 ISA, include `__asm__ __volatile__("int $3");` in the source code at desired location. Other ISAs may require different assembly instructions (e.g. the instruction for breakpoint in PTX ISA is `"brkpt"`).
 (GDB docs: https://sourceware.org/gdb/onlinedocs/gdb/Forks.html ).
