@@ -1,6 +1,7 @@
 Tips and tricks for using LaTeX (Overleaf is relevant too) to write papers.
 
  - [Embedded Diagrams / Drawings](#embedded-diagrams--drawings)
+ - [Citations and References](#citations-and-references)
 
 ---
 
@@ -56,3 +57,23 @@ Things to be aware of:
 If you need to embed a graph such as a DDG, consider using Graphviz to generate a SVG, then feed the SVG into Inkscape to produce a LaTeX-embeddable image.
 
 You may use an online version of Graphviz (e.g. https://dreampuf.github.io/GraphvizOnline/ ), or you may install Graphviz locally and run the `dot` command.
+
+# Citations and References
+
+Do not manually format the bibliography. Instead, let BibTeX do it for you. The following is all that you need at the end of your paper:
+
+```latex
+\nocite{*} % REMOVE this when the paper is done. It lets you see the whole bibliography, even uncited papers.
+\bibliographystyle{IEEEtran} # Or whatever style you need; perhaps an ACM style?
+\bibliography{MyBib} % refers to MyBib.bib
+```
+
+In your separate MyBib.bib file, you'll have a sequence of BibTeX citations.
+If you are able to, do not format these by hand; use a BibTeX citation generator with manual adjustments as necessary.
+Most journal websites that have a "Generate Citation" button (looks like a quote symbol) let you select "BibTeX" as an option.
+The ACM Digital Library is particularly good at this: https://dl.acm.org/ .
+Definitely don't do all the work yourself, though. Copy as many BibTeX citations as you can from previous papers.
+
+Definitely change the BibTeX key to something meaningful, though, e.g. `Smith09` for a paper by John Smith et al. published in 2009. Then, your in-text citations will simply write `\cite{Smith09}` (multiple citations are `\cite{Smith09,Doe12}`).
+
+Some programming projects will also give you a BibTeX citation snippet; you may have to write it yourself if they don't.
