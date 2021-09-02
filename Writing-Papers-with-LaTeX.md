@@ -64,7 +64,7 @@ Do not manually format the bibliography. Instead, let BibTeX do it for you. The 
 
 ```latex
 \nocite{*} % REMOVE this when the paper is done. It lets you see the whole bibliography, even uncited papers.
-\bibliographystyle{IEEEtran} # Or whatever style you need; perhaps an ACM style?
+\bibliographystyle{IEEEtran} % Or whatever style you need; perhaps an ACM style?
 \bibliography{MyBib} % refers to MyBib.bib
 ```
 
